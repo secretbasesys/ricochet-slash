@@ -264,6 +264,9 @@ html, body {
 
 /* ---------------------------------------------------------------- levelup */
 .lu { position: relative; z-index: 2; width: min(94vw, 720px); text-align: center; padding-bottom: 10px; }
+.lu-big { position: absolute; top: -14dvh; left: 50%; transform: translateX(-50%); font-family: var(--disp);
+  font-size: clamp(140px, 38vw, 240px); line-height: .8; letter-spacing: -.05em; color: rgba(240,196,112,.055);
+  pointer-events: none; user-select: none; }
 .lu .kicker { color: var(--gold); }
 .lu h2 { margin-top: .2em; }
 .cards { display: flex; flex-direction: column; gap: 11px; margin-top: 18px; }
@@ -297,6 +300,8 @@ html, body {
 .lo i { font-style: normal; font-family: 'Oswald', sans-serif; color: #8fa0b8; font-size: 9px; }
 .lu-hint { margin-top: 12px; font-size: 11px; color: #8a95a8; }
 .lu-hint b { color: var(--gold); }
+.lu-foot { margin-top: 26px; font-family: 'Oswald', var(--sans); font-size: 10px; letter-spacing: .28em;
+  color: rgba(255,231,182,.32); text-transform: uppercase; }
 
 /* ---------------------------------------------------------------- sheets */
 .sheet { position: relative; z-index: 2; width: min(92vw, 460px); padding: 22px 20px; border-radius: 18px;
@@ -461,11 +466,13 @@ html, body {
   <section id="scr-levelup" class="screen">
     <div class="veil solid"></div>
     <div class="lu">
+      <div class="lu-big" id="luBig" aria-hidden="true">2</div>
       <div class="kicker">LEVEL UP · <b id="luLevel">Lv.2</b></div>
       <h2>칼날의 각인을 고르세요</h2>
       <div class="cards" id="luCards"></div>
       <div class="lu-owned" id="luOwned"></div>
       <div class="lu-hint">같은 각인을 세 번 고르면 <b>각성</b>합니다</div>
+      <div class="lu-foot" id="luFoot"></div>
     </div>
   </section>
 
@@ -3723,7 +3730,7 @@ window.RSUI = (function () {
       'xpFill', 'xpLv', 'chainPop', 'chainN', 'chainT', 'hintBar', 'banner', 'bannerMain', 'bannerSub', 'toasts',
       'scr-title', 'titleArt', 'titleBest', 'titleFrag', 'titleBlades', 'btnStart', 'btnResume', 'btnHelp',
       'scr-hangar', 'hgFrag', 'hgTabs', 'panelBlades', 'panelForge', 'panelCodex', 'btnTitle', 'btnDaily', 'dailyName', 'btnLaunch',
-      'scr-levelup', 'luLevel', 'luCards', 'luOwned', 'scr-pause', 'pauseRows', 'btnContinue', 'btnQuit',
+      'scr-levelup', 'luLevel', 'luCards', 'luOwned', 'luBig', 'luFoot', 'scr-pause', 'pauseRows', 'btnContinue', 'btnQuit',
       'scr-result', 'resKicker', 'resTitle', 'resScore', 'resRows', 'resFrag', 'btnResTitle', 'btnResAgain',
       'scr-help', 'btnHelpClose', 'loading', 'vigRed'];
     ids.forEach((id) => { el[id] = document.getElementById(id); });
@@ -3956,6 +3963,7 @@ window.RSUI = (function () {
   U.showCards = function (cards, remaining) {
     const e = E();
     el.luLevel.textContent = 'Lv.' + e.level;
+    if (el.luBig) el.luBig.textContent = String(e.level).padStart(2, '0');
     el.luCards.innerHTML = cards.map((c, i) => {
       if (c.kind === 'heal') {
         return `<div class="lu-card" data-i="${i}" style="--cc:#9dffb0">
@@ -3972,7 +3980,7 @@ window.RSUI = (function () {
         <div class="lc-b">
           <div class="lc-top"><b>${awake ? def.awake : def.name}</b>
             <span class="lc-lv ${c.lv > 1 ? 'next' : ''}">${c.lv > 1 ? `Lv.${c.lv - 1} → ${c.lv}` : '새 각인'}</span>
-            ${c.lv > 1 && c.kind === 'skill' ? '<span class="lc-lv">강화</span>' : ''}
+
           </div>
           <div class="lc-desc">${tier}</div>
           ${awake ? `<span class="lc-awake">✦ 각성 — ${def.name} 완성</span>` : ''}
@@ -3984,6 +3992,7 @@ window.RSUI = (function () {
         E().pickCard(Number(card.dataset.i));
       };
     });
+    if (el.luFoot) el.luFoot.textContent = `${e.blade ? e.blade.name : ''} · 웨이브 ${e.wave}`;
     if (el.luOwned) {
       const own = [];
       D.SKILLS.forEach((s) => { const lv = (e.skills[s.id] || 0); if (lv) own.push(`<span class="lo" style="--cc:${s.color}">${s.ico}<b>${lv >= s.max ? s.awake : s.name}</b><i>${lv}</i></span>`); });
