@@ -141,6 +141,7 @@ html, body {
 #chainPop b { font-family: var(--disp); font-size: clamp(22px, 6.6vw, 30px); letter-spacing: -.01em;
   background: linear-gradient(180deg, #fff6da, #ffce63 55%, #ff8a3d); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 2px 12px rgba(255,150,60,.55)); }
+#chainPop.boss { top: calc(max(6px, env(safe-area-inset-top)) + 108px); }
 #chainPop span { font-size: 11px; letter-spacing: .24em; color: #ffd8a8; opacity: .85; }
 @keyframes chainPop { from { transform: translateX(-50%) scale(.6); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
 #hintBar { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); max-width: 88%; word-break: keep-all;
@@ -4119,6 +4120,7 @@ window.RSUI = (function () {
     const showChain = chain >= 2;
     if (chain !== lastHud.chain) {
       el.chainPop.classList.toggle('hidden', !showChain);
+      el.chainPop.classList.toggle('boss', !!e.boss);
       if (showChain) { el.chainN.textContent = '×' + chain; el.chainT.textContent = '연쇄'; }
       lastHud.chain = chain;
     }
