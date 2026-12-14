@@ -3522,6 +3522,7 @@ window.RSEngine = (function () {
     E.sats = [];
     for (let i = 0; i < n; i++) E.sats.push({ a: (i / n) * TAU, kick: 0, kickA: 0 });
   }
+  E.syncSats = rebuildSats;
 
   function checkSynergies() {
     if (!E.flags.syn) E.flags.syn = [];
@@ -4803,6 +4804,12 @@ window.RSMain = (function () {
     E.gen = Object.assign({ magnet: 0, speed: 0, edge: 0, focus: 0, heart: 0, reflex: 0 }, st.gen || {});
     E.focus.max = 100 * (1 + (E.gen.focus >= 2 ? 0.6 : E.gen.focus >= 1 ? 0.3 : 0));
     E.focus.v = E.focus.max;
+    // 위성 칼날·교차 시너지 복원 (알림 없이)
+    if ((E.skills.orbit || 0) > 0 && window.RSEngine.syncSats) window.RSEngine.syncSats();
+    E.flags.syn = [];
+    for (const s of D.SYNERGIES) {
+      if ((E.skills[s.a] || 0) > 0 && (E.skills[s.b] || 0) > 0) E.flags.syn.push(s.id);
+    }
     E.score = st.score || 0;
     E.kills = st.kills || 0;
     E.level = st.level || 1;
@@ -4813,7 +4820,7 @@ window.RSMain = (function () {
     E.wave = Math.max(0, (st.wave || 1) - 1);
     E.waveTimer = 0.6;
     E.waveState = 'inter';
-    if ((E.skills.orbit || 0) > 0) { /* 재개 시 위성 복원 */ }
+
     U.show('play');
     U.banner('이어서', `웨이브 ${st.wave}부터`, 1.6);
     if (window.RSAudio) { window.RSAudio.unlock(); window.RSAudio.setMood('arena'); }
